@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - SaludPlus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #2563EB 0%, #059669 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+        
+        .profile-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .profile-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.1);
+            border-color: #2563EB;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #2563EB;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #2563EB;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .nav-link.active {
+            color: #2563EB;
+            font-weight: 600;
+        }
+        
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .health-metric {
+            background: linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1px solid #0ea5e9;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .medication-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .alert-item {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .document-item {
+            background: #f0fdf4;
+            border: 1px solid #16a34a;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .edit-mode {
+            border-color: #2563EB !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-blue-600">SaludPlus</h1>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link text-gray-600 hover:text-gray-900">Inicio</a>
+                        <a href="citas.html" class="nav-link text-gray-600 hover:text-gray-900">Citas Médicas</a>
+                        <a href="informacion.html" class="nav-link text-gray-600 hover:text-gray-900">Información Médica</a>
+                        <a href="perfil.html" class="nav-link active text-gray-900">Mi Perfil</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-gray-900">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+                <a href="index.html" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Inicio</a>
+                <a href="citas.html" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Citas Médicas</a>
+                <a href="informacion.html" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Información Médica</a>
+                <a href="perfil.html" class="block px-3 py-2 text-blue-600 font-medium">Mi Perfil</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="gradient-bg py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl font-bold text-white mb-4">Mi Perfil de Salud</h1>
+            <p class="text-xl text-blue-100 max-w-2xl mx-auto">
+                Gestiona tu información personal, historial médico y mantente al tanto de tu bienestar.
+            </p>
+        </div>
+    </section>
+
+    <!-- Profile Navigation -->
+    <section class="py-8 bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex space-x-8 overflow-x-auto">
+                <button class="nav-link active whitespace-nowrap" data-tab="overview">
+                    <span class="flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        Resumen
+                    </span>
+                </button>
+                <button class="nav-link whitespace-nowrap" data-tab="personal">
+                    <span class="flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        Personal
+                    </span>
+                </button>
+                <button class="nav-link whitespace-nowrap" data-tab="medical">
+                    <span class="flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Historial Médico
+                    </span>
+                </button>
+                <button class="nav-link whitespace-nowrap" data-tab="medications">
+                    <span class="flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 7.172V5L8 4z" />
+                        </svg>
+                        Medicamentos
+                    </span>
+                </button>
+                <button class="nav-link whitespace-nowrap" data-tab="alerts">
+                    <span class="flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM4 19h6v-2H4v2zM4 15h8v-2H4v2zM4 11h10V9H4v2zM4 7h12V5H4v2z" />
+                        </svg>
+                        Alertas
+                    </span>
+                </button>
+                <button class="nav-link whitespace-nowrap" data-tab="documents">
+                    <span class="flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Documentos
+                    </span>
+                </button>
+            </nav>
+        </div>
+    </section>
+
+    <!-- Profile Content -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Overview Tab -->
+            <div id="overview-tab" class="tab-content active">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Profile Info -->
+                    <div class="lg:col-span-1">
+                        <div class="profile-card">
+                            <div class="text-center mb-6">
+                                <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <span class="text-3xl text-blue-600">👤</span>
+                                </div>
+                                <h2 class="text-2xl font-bold text-gray-900" id="patient-name-display">María González</h2>
+                                <p class="text-gray-600">Paciente desde 2023</p>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Edad:</span>
+                                    <span class="font-medium" id="patient-age">32 años</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Tipo de sangre:</span>
+                                    <span class="font-medium">O+</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Altura:</span>
+                                    <span class="font-medium">165 cm</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Peso:</span>
+                                    <span class="font-medium">62 kg</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">IMC:</span>
+                                    <span class="font-medium text-green-600">22.8 (Normal)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Health Metrics -->
+                    <div class="lg:col-span-2">
+                        <div class="profile-card">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-6">Métricas de Salud</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                                <div class="health-metric">
+                                    <div class="text-2xl font-bold text-blue-600">120/80</div>
+                                    <div class="text-sm text-gray-600">Presión Arterial</div>
+                                    <div class="text-xs text-green-600 mt-1">Normal</div>
+                                </div>
+                                <div class="health-metric">
+                                    <div class="text-2xl font-bold text-green-600">98</div>
+                                    <div class="text-sm text-gray-600">Saturación O₂</div>
+                                    <div class="text-xs text-green-600 mt-1">Excelente</div>
+                                </div>
+                                <div class="health-metric">
+                                    <div class="text-2xl font-bold text-purple-600">72</div>
+                                    <div class="text-sm text-gray-600">Pulso</div>
+                                    <div class="text-xs text-green-600 mt-1">Normal</div>
+                                </div>
+                            </div>
+                            
+                            <div class="h-64 bg-gray-50 rounded-lg">
+                                <div id="health-chart" class="h-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="mt-8">
+                    <div class="profile-card">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-6">Actividad Reciente</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center p-4 bg-blue-50 rounded-lg">
+                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                                    <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900">Cita médica programada</p>
+                                    <p class="text-sm text-gray-600">Dr. Carlos Rodríguez - Cardiología</p>
+                                    <p class="text-sm text-gray-500">15 de enero, 2024 a las 10:00 AM</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center p-4 bg-green-50 rounded-lg">
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                    <svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900">Análisis de sangre completado</p>
+                                    <p class="text-sm text-gray-600">Resultados disponibles en documentos</p>
+                                    <p class="text-sm text-gray-500">10 de enero, 2024</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center p-4 bg-yellow-50 rounded-lg">
+                                <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-4">
+                                    <svg class="w-5 h-5 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900">Recordatorio de medicación</p>
+                                    <p class="text-sm text-gray-600">Tomar Metformina 500mg</p>
+                                    <p class="text-sm text-gray-500">Cada 8 horas</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personal Information Tab -->
+            <div id="personal-tab" class="tab-content">
+                <div class="profile-card">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Información Personal</h3>
+                        <button id="edit-personal-btn" onclick="toggleEditMode('personal')" 
+                                class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            Editar
+                        </button>
+                    </div>
+                    
+                    <form id="personal-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre Completo</label>
+                            <input type="text" id="full-name" value="María González" readonly
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Fecha de Nacimiento</label>
+                            <input type="date" id="birth-date" value="1992-03-15" readonly
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                            <input type="tel" id="phone" value="+1 555-123-4567" readonly
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                            <input type="email" id="email" value="maria.gonzalez@email.com" readonly
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Dirección</label>
+                            <input type="text" id="address" value="Av. Principal 123, Ciudad" readonly
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Sangre</label>
+                            <select id="blood-type" disabled
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="O+">O+</option>
+                                <option value="A+">A+</option>
+                                <option value="B+">B+</option>
+                                <option value="AB+">AB+</option>
+                                <option value="O-">O-</option>
+                                <option value="A-">A-</option>
+                                <option value="B-">B-</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Alergias</label>
+                            <textarea id="allergies" rows="3" readonly
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">Penicilina, Mariscos</textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Condiciones Médicas</label>
+                            <textarea id="conditions" rows="3" readonly
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">Hipertensión leve controlada</textarea>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Medical History Tab -->
+            <div id="medical-tab" class="tab-content">
+                <div class="profile-card">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-6">Historial Médico</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-gray-900">Consulta Cardiológica</h4>
+                                <span class="text-sm text-gray-500">15/01/2024</span>
+                            </div>
+                            <p class="text-gray-600 mb-2"><strong>Médico:</strong> Dr. Carlos Rodríguez</p>
+                            <p class="text-gray-600 mb-2"><strong>Diagnóstico:</strong> Hipertensión arterial leve</p>
+                            <p class="text-gray-600 mb-2"><strong>Tratamiento:</strong> Dieta baja en sodio, ejercicio regular</p>
+                            <p class="text-gray-600"><strong>Próxima cita:</strong> 15/04/2024</p>
+                        </div>
+                        
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-gray-900">Análisis de Sangre</h4>
+                                <span class="text-sm text-gray-500">10/01/2024</span>
+                            </div>
+                            <p class="text-gray-600 mb-2"><strong>Tipo:</strong> Perfil lipídico completo</p>
+                            <p class="text-gray-600 mb-2"><strong>Resultados:</strong> Dentro de rangos normales</p>
+                            <p class="text-gray-600"><strong>Observaciones:</strong> Colesterol total 180 mg/dL</p>
+                        </div>
+                        
+                        <div class="border-l-4 border-yellow-500 pl-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-gray-900">Consulta General</h4>
+                                <span class="text-sm text-gray-500">05/12/2023</span>
+                            </div>
+                            <p class="text-gray-600 mb-2"><strong>Médico:</strong> Dra. Ana Martínez</p>
+                            <p class="text-gray-600 mb-2"><strong>Motivo:</strong> Revisión anual</p>
+                            <p class="text-gray-600"><strong>Estado:</strong> Paciente en buen estado general</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medications Tab -->
+            <div id="medications-tab" class="tab-content">
+                <div class="profile-card">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Medicamentos Actuales</h3>
+                        <button onclick="addMedication()" 
+                                class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                            Agregar
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="medication-item">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-gray-900">Metformina</h4>
+                                <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">Activo</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                                <div><strong>Dosis:</strong> 500mg</div>
+                                <div><strong>Frecuencia:</strong> Cada 8 horas</div>
+                                <div><strong>Inicio:</strong> 01/01/2024</div>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2"><strong>Indicación:</strong> Control de glucosa</p>
+                        </div>
+                        
+                        <div class="medication-item">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-gray-900">Lisinopril</h4>
+                                <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">Activo</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                                <div><strong>Dosis:</strong> 10mg</div>
+                                <div><strong>Frecuencia:</strong> Una vez al día</div>
+                                <div><strong>Inicio:</strong> 15/12/2023</div>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2"><strong>Indicación:</strong> Hipertensión arterial</p>
+                        </div>
+                        
+                        <div class="medication-item">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-gray-900">Omeprazol</h4>
+                                <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-full">Según necesidad</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                                <div><strong>Dosis:</strong> 20mg</div>
+                                <div><strong>Frecuencia:</strong> Según necesidad</div>
+                                <div><strong>Inicio:</strong> 01/11/2023</div>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2"><strong>Indicación:</strong> Protección gástrica</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div id="alerts-tab" class="tab-content">
+                <div class="profile-card">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-6">Alertas y Recordatorios</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="alert-item">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-gray-900">Recordatorio de Medicación</h4>
+                                <span class="px-2 py-1 text-xs bg-red-100 text-red-800 rounded-full">Urgente</span>
+                            </div>
+                            <p class="text-gray-600 mb-2">Tomar Metformina 500mg - Próxima dosis en 2 horas</p>
+                            <p class="text-sm text-gray-500">Programado para hoy a las 8:00 PM</p>
+                        </div>
+                        
+                        <div class="alert-item">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-gray-900">Cita Médica Próxima</h4>
+                                <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">Próxima semana</span>
+                            </div>
+                            <p class="text-gray-600 mb-2">Consulta de seguimiento con Dr. Carlos Rodríguez</p>
+                            <p class="text-sm text-gray-500">15 de enero, 2024 a las 10:00 AM</p>
+                        </div>
+                        
+                        <div class="alert-item">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-gray-900">Análisis de Laboratorio</h4>
+                                <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">Completado</span>
+                            </div>
+                            <p class="text-gray-600 mb-2">Resultados de análisis de sangre disponibles</p>
+                                    <p class="text-sm text-gray-500">Revisados el 10 de enero, 2024</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documents Tab -->
+            <div id="documents-tab" class="tab-content">
+                <div class="profile-card">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Documentos Médicos</h3>
+                        <button onclick="uploadDocument()" 
+                                class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            Subir Documento
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="document-item">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                        <svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900">Análisis de Sangre - Enero 2024</h4>
+                                        <p class="text-sm text-gray-600">Perfil lipídico completo</p>
+                                        <p class="text-xs text-gray-500">Subido el 10/01/2024</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">Ver</button>
+                                    <button class="text-red-600 hover:text-red-800 text-sm font-medium">Eliminar</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="document-item">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                                        <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900">Historia Clínica</h4>
+                                        <p class="text-sm text-gray-600">Resumen de consultas médicas</p>
+                                        <p class="text-xs text-gray-500">Actualizado el 15/01/2024</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">Ver</button>
+                                    <button class="text-red-600 hover:text-red-800 text-sm font-medium">Eliminar</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="document-item">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-4">
+                                        <svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900">Receta Médica</h4>
+                                        <p class="text-sm text-gray-600">Medicamentos actuales</p>
+                                        <p class="text-xs text-gray-500">Emitida el 15/12/2023</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">Ver</button>
+                                    <button class="text-red-600 hover:text-red-800 text-sm font-medium">Eliminar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold text-blue-400 mb-4">SaludPlus</h3>
+                    <p class="text-gray-300">Tu salud en las mejores manos. Conectamos pacientes con profesionales médicos de confianza.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Servicios</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400">Búsqueda de centros</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Agendamiento de citas</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Información médica</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Telemedicina</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Soporte</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400">Centro de ayuda</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Contáctanos</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Términos de servicio</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Privacidad</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contacto</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li>📞 1-800-SALUD-PLUS</li>
+                        <li>📧 info@saludplus.com</li>
+                        <li>🏥 Disponible 24/7</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300">
+                <p>&copy; 2024 SaludPlus. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="perfil.js"></script>
+</body>
+</html>

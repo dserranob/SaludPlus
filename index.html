@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaludPlus - Encuentra centros médicos cercanos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #2563EB 0%, #059669 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .particle-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        .content-overlay { position: relative; z-index: 10; }
+        
+        .medical-center-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .medical-center-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.15);
+            border-color: #2563EB;
+        }
+        
+        .search-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-chip {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .filter-chip:hover, .filter-chip.active {
+            background: #2563EB;
+            color: white;
+            border-color: #2563EB;
+        }
+        
+        .rating-stars {
+            color: #fbbf24;
+        }
+        
+        .specialty-badge {
+            background: #dbeafe;
+            color: #2563EB;
+            border-radius: 12px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #2563EB;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #2563EB;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-blue-600">SaludPlus</h1>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link text-gray-900 font-medium">Inicio</a>
+                        <a href="citas.html" class="nav-link text-gray-600 hover:text-gray-900">Citas Médicas</a>
+                        <a href="informacion.html" class="nav-link text-gray-600 hover:text-gray-900">Información Médica</a>
+                        <a href="perfil.html" class="nav-link text-gray-600 hover:text-gray-900">Mi Perfil</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-gray-900">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+                <a href="index.html" class="block px-3 py-2 text-blue-600 font-medium">Inicio</a>
+                <a href="citas.html" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Citas Médicas</a>
+                <a href="informacion.html" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Información Médica</a>
+                <a href="perfil.html" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Mi Perfil</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Particles -->
+    <section class="gradient-bg relative overflow-hidden" style="height: 500px;">
+        <div id="particle-container" class="particle-bg"></div>
+        <div class="content-overlay max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center">
+            <div class="w-full">
+                <div class="text-center mb-12">
+                    <h1 class="text-4xl md:text-6xl font-bold text-white mb-6 opacity-0" id="hero-title">
+                        Encuentra los Mejores
+                        <span class="block text-yellow-300">Centros Médicos</span>
+                    </h1>
+                    <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto opacity-0" id="hero-subtitle">
+                        Tu salud es nuestra prioridad. Conectamos contigo con los profesionales médicos más confiables de tu zona.
+                    </p>
+                </div>
+                
+                <!-- Search Container -->
+                <div class="search-container max-w-4xl mx-auto opacity-0" id="search-container">
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">¿Qué estás buscando?</label>
+                        <div class="relative">
+                            <input type="text" id="main-search" placeholder="Buscar por especialidad, nombre del centro o ubicación..." 
+                                   class="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <svg class="absolute left-4 top-3.5 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Filtrar por tipo de centro:</label>
+                        <div class="flex flex-wrap gap-3">
+                            <div class="filter-chip active" data-filter="all">Todos</div>
+                            <div class="filter-chip" data-filter="hospital">Hospitales</div>
+                            <div class="filter-chip" data-filter="clinic">Clínicas</div>
+                            <div class="filter-chip" data-filter="consultorio">Consultorios</div>
+                            <div class="filter-chip" data-filter="urgencias">Urgencias</div>
+                        </div>
+                    </div>
+                    
+                    <button id="search-btn" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        Buscar Centros Médicos
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Medical Centers Carousel -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Centros Médicos Destacados</h2>
+                <p class="text-lg text-gray-600">Los centros mejor valorados por nuestros usuarios</p>
+            </div>
+            
+            <div class="splide" id="featured-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="medical-center-card">
+                                <img src="https://kimi-web-img.moonshot.cn/img/hmcarchitects.com/1abdd80698f1db39a17cac0f8982739c1babd9dd.jpg" 
+                                     alt="Centro Médico Premium" class="w-full h-48 object-cover rounded-lg mb-4">
+                                <div class="flex justify-between items-start mb-3">
+                                    <h3 class="text-xl font-semibold text-gray-900">Centro Médico Premium</h3>
+                                    <div class="flex items-center">
+                                        <span class="rating-stars">★★★★★</span>
+                                        <span class="text-sm text-gray-600 ml-1">4.8</span>
+                                    </div>
+                                </div>
+                                <p class="text-gray-600 mb-3">Av. Principal 123, Centro</p>
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    <span class="specialty-badge">Cardiología</span>
+                                    <span class="specialty-badge">Dermatología</span>
+                                    <span class="specialty-badge">Pediatría</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">Abierto 24/7</span>
+                                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                        Ver Detalles
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="medical-center-card">
+                                <img src="https://kimi-web-img.moonshot.cn/img/www.thescopeofpractice.com/475c6b1ea68c42695891f991c82c84b4a5091ad8.jpg" 
+                                     alt="Hospital San Rafael" class="w-full h-48 object-cover rounded-lg mb-4">
+                                <div class="flex justify-between items-start mb-3">
+                                    <h3 class="text-xl font-semibold text-gray-900">Hospital San Rafael</h3>
+                                    <div class="flex items-center">
+                                        <span class="rating-stars">★★★★★</span>
+                                        <span class="text-sm text-gray-600 ml-1">4.9</span>
+                                    </div>
+                                </div>
+                                <p class="text-gray-600 mb-3">Calle Salud 456, Norte</p>
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    <span class="specialty-badge">Cirugía</span>
+                                    <span class="specialty-badge">Neurología</span>
+                                    <span class="specialty-badge">Oncología</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">Abierto 24/7</span>
+                                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                        Ver Detalles
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="medical-center-card">
+                                <img src="https://kimi-web-img.moonshot.cn/img/t4.ftcdn.net/f011cd67498d400dc18db5d561afd31027f44b99.webp" 
+                                     alt="Clínica del Valle" class="w-full h-48 object-cover rounded-lg mb-4">
+                                <div class="flex justify-between items-start mb-3">
+                                    <h3 class="text-xl font-semibold text-gray-900">Clínica del Valle</h3>
+                                    <div class="flex items-center">
+                                        <span class="rating-stars">★★★★☆</span>
+                                        <span class="text-sm text-gray-600 ml-1">4.5</span>
+                                    </div>
+                                </div>
+                                <p class="text-gray-600 mb-3">Valle Verde 789, Sur</p>
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    <span class="specialty-badge">Ortopedia</span>
+                                    <span class="specialty-badge">Ginecología</span>
+                                    <span class="specialty-badge">Oftalmología</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-gray-500">Lun-Vie 8:00-20:00</span>
+                                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                        Ver Detalles
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Results Section -->
+    <section class="py-16 bg-gray-50" id="results-section" style="display: none;">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Resultados de Búsqueda</h2>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-600">Ordenar por:</span>
+                    <select id="sort-select" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                        <option value="distance">Distancia</option>
+                        <option value="rating">Calificación</option>
+                        <option value="name">Nombre</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Results List -->
+                <div class="lg:col-span-2">
+                    <div id="results-container">
+                        <!-- Results will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Map -->
+                <div class="lg:col-span-1">
+                    <div class="sticky top-24">
+                        <div class="bg-white rounded-lg shadow-lg p-4">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Ubicación en el Mapa</h3>
+                            <div id="map-container" class="h-96 bg-gray-200 rounded-lg flex items-center justify-center">
+                                <p class="text-gray-500">Mapa interactivo</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Estadísticas de Salud</h2>
+                <p class="text-lg text-gray-600">Datos importantes sobre la atención médica en tu zona</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center p-6 bg-blue-50 rounded-lg">
+                    <div class="text-3xl font-bold text-blue-600 mb-2" id="stat-centers">0</div>
+                    <div class="text-gray-600">Centros Médicos</div>
+                </div>
+                <div class="text-center p-6 bg-green-50 rounded-lg">
+                    <div class="text-3xl font-bold text-green-600 mb-2" id="stat-doctors">0</div>
+                    <div class="text-gray-600">Médicos Especialistas</div>
+                </div>
+                <div class="text-center p-6 bg-yellow-50 rounded-lg">
+                    <div class="text-3xl font-bold text-yellow-600 mb-2" id="stat-appointments">0</div>
+                    <div class="text-gray-600">Citas Agendadas</div>
+                </div>
+                <div class="text-center p-6 bg-purple-50 rounded-lg">
+                    <div class="text-3xl font-bold text-purple-600 mb-2" id="stat-satisfaction">0%</div>
+                    <div class="text-gray-600">Satisfacción</div>
+                </div>
+            </div>
+            
+            <!-- Chart -->
+            <div class="mt-12">
+                <div id="health-chart" class="h-96 bg-gray-50 rounded-lg"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold text-blue-400 mb-4">SaludPlus</h3>
+                    <p class="text-gray-300">Tu salud en las mejores manos. Conectamos pacientes con profesionales médicos de confianza.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Servicios</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400">Búsqueda de centros</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Agendamiento de citas</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Información médica</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Telemedicina</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Soporte</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400">Centro de ayuda</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Contáctanos</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Términos de servicio</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Privacidad</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contacto</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li>📞 1-800-SALUD-PLUS</li>
+                        <li>📧 info@saludplus.com</li>
+                        <li>🏥 Disponible 24/7</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300">
+                <p>&copy; 2024 SaludPlus. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

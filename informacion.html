@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información Médica - SaludPlus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #2563EB 0%, #059669 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+        
+        .medical-article {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .medical-article:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.1);
+            border-color: #2563EB;
+        }
+        
+        .category-filter {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .category-filter:hover, .category-filter.active {
+            background: #2563EB;
+            color: white;
+            border-color: #2563EB;
+        }
+        
+        .symptom-checker {
+            background: linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1px solid #0ea5e9;
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .symptom-tag {
+            background: #dbeafe;
+            color: #2563EB;
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .symptom-tag:hover, .symptom-tag.selected {
+            background: #2563EB;
+            color: white;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #2563EB;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #2563EB;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .health-tip {
+            background: linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%);
+            border: 1px solid #16a34a;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-blue-600">SaludPlus</h1>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link text-gray-600 hover:text-gray-900">Inicio</a>
+                        <a href="citas.html" class="nav-link text-gray-600 hover:text-gray-900">Citas Médicas</a>
+                        <a href="informacion.html" class="nav-link text-gray-900 font-medium">Información Médica</a>
+                        <a href="perfil.html" class="nav-link text-gray-600 hover:text-gray-900">Mi Perfil</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-gray-900">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+                <a href="index.html" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Inicio</a>
+                <a href="citas.html" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Citas Médicas</a>
+                <a href="informacion.html" class="block px-3 py-2 text-blue-600 font-medium">Información Médica</a>
+                <a href="perfil.html" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Mi Perfil</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="gradient-bg py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl font-bold text-white mb-4">Centro de Información Médica</h1>
+            <p class="text-xl text-blue-100 max-w-2xl mx-auto">
+                Encuentra información confiable sobre enfermedades, síntomas, tratamientos y consejos de salud preventiva.
+            </p>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="py-12">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">¿Qué estás buscando?</h2>
+                <div class="relative mb-6">
+                    <input type="text" id="search-input" placeholder="Buscar por enfermedad, síntoma o tratamiento..."
+                           class="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <svg class="absolute left-4 top-3.5 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                
+                <div class="flex flex-wrap justify-center gap-3">
+                    <div class="category-filter active" data-category="all">Todo</div>
+                    <div class="category-filter" data-category="cardiovascular">Cardiovascular</div>
+                    <div class="category-filter" data-category="respiratorio">Respiratorio</div>
+                    <div class="category-filter" data-category="digestivo">Digestivo</div>
+                    <div class="category-filter" data-category="neurologico">Neurológico</div>
+                    <div class="category-filter" data-category="endocrino">Endocrino</div>
+                    <div class="category-filter" data-category="inmunologico">Inmunológico</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Symptom Checker -->
+    <section class="py-12 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="symptom-checker">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Verificador de Síntomas</h2>
+                <p class="text-gray-600 mb-6">
+                    Selecciona los síntomas que estás experimentando para obtener información sobre posibles condiciones.
+                    <strong>Nota:</strong> Esta herramienta es informativa y no reemplaza la consulta médica profesional.
+                </p>
+                
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-3">Síntomas Comunes:</h3>
+                    <div class="flex flex-wrap gap-2" id="symptoms-container">
+                        <!-- Symptoms will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div id="symptom-results" class="hidden">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-3">Posibles Condiciones:</h3>
+                    <div id="conditions-list" class="space-y-3">
+                        <!-- Results will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="mt-6 text-center">
+                    <button id="analyze-symptoms" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50" disabled>
+                        Analizar Síntomas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Medical Articles -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Artículos Médicos</h2>
+                <p class="text-lg text-gray-600">Información confiable y actualizada sobre salud y bienestar</p>
+            </div>
+            
+            <div id="articles-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Articles will be populated by JavaScript -->
+            </div>
+            
+            <div class="text-center mt-12">
+                <button id="load-more" class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                    Cargar Más Artículos
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Health Tips Carousel -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Consejos de Salud</h2>
+                <p class="text-lg text-gray-600">Recomendaciones diarias para mantener tu bienestar</p>
+            </div>
+            
+            <div class="splide" id="health-tips-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="health-tip">
+                                <div class="flex items-start">
+                                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                        <span class="text-2xl">💧</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Hidratación Importante</h3>
+                                        <p class="text-gray-700">Bebe al menos 8 vasos de agua al día para mantener tu cuerpo hidratado y funcionando correctamente.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="health-tip">
+                                <div class="flex items-start">
+                                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                        <span class="text-2xl">🏃‍♂️</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Ejercicio Regular</h3>
+                                        <p class="text-gray-700">Realiza al menos 30 minutos de actividad física moderada todos los días para mantener tu salud cardiovascular.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="health-tip">
+                                <div class="flex items-start">
+                                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                        <span class="text-2xl">😴</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Sueño de Calidad</h3>
+                                        <p class="text-gray-700">Dorme entre 7-9 horas cada noche para permitir que tu cuerpo se recupere y fortalezca el sistema inmunológico.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="health-tip">
+                                <div class="flex items-start">
+                                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                        <span class="text-2xl">🥗</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Alimentación Balanceada</h3>
+                                        <p class="text-gray-700">Incluye 5 porciones de frutas y verduras al día para obtener todos los nutrientes esenciales.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="health-tip">
+                                <div class="flex items-start">
+                                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                        <span class="text-2xl">🧘‍♀️</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Manejo del Estrés</h3>
+                                        <p class="text-gray-700">Practica técnicas de relajación como la meditación o el yoga para reducir el estrés diario.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold text-blue-400 mb-4">SaludPlus</h3>
+                    <p class="text-gray-300">Tu salud en las mejores manos. Conectamos pacientes con profesionales médicos de confianza.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Servicios</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400">Búsqueda de centros</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Agendamiento de citas</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Información médica</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Telemedicina</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Soporte</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-blue-400">Centro de ayuda</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Contáctanos</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Términos de servicio</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Privacidad</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contacto</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li>📞 1-800-SALUD-PLUS</li>
+                        <li>📧 info@saludplus.com</li>
+                        <li>🏥 Disponible 24/7</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300">
+                <p>&copy; 2024 SaludPlus. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="informacion.js"></script>
+</body>
+</html>
